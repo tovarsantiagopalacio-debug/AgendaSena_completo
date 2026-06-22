@@ -1,0 +1,194 @@
+### ============================================
+### AgendaSENA - Casos de prueba
+### Base URL: http://localhost:8080
+### ============================================
+
+### ─── AMBIENTES ──────────────────────────────────
+
+### 1. Listar todos los ambientes
+GET http://localhost:8080/api/ambientes
+
+### 2. Crear un ambiente (caso exitoso)
+POST http://localhost:8080/api/ambientes
+Content-Type: application/json
+
+{
+  "nombre": "Sala 404",
+  "tipo": "SALA",
+  "capacidad": 40
+}
+
+### 3. Crear ambiente - error: sin nombre (validación Bean Validation)
+POST http://localhost:8080/api/ambientes
+Content-Type: application/json
+
+{
+  "tipo": "LABORATORIO",
+  "capacidad": 10
+}
+
+### 4. Crear ambiente - error: capacidad 0 (validación)
+POST http://localhost:8080/api/ambientes
+Content-Type: application/json
+
+{
+  "nombre": "Sala inválida",
+  "tipo": "SALA",
+  "capacidad": 0
+}
+
+
+### ─── RESERVAS ───────────────────────────────────
+
+### 5. Crear reserva (caso exitoso)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 3,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T08:00:00",
+  "fechaHoraFin": "2026-07-10T10:00:00",
+  "numeroAprendices": 15
+}
+
+### 6. REGLA 1 - Solapamiento (espera 409 Conflict)
+# La Sala 102 ya tiene reserva de 10:00 a 12:00 - esta pisa de 11:00 a 13:00
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 2,
+  "instructorId": 3,
+  "fechaHoraInicio": "2026-06-23T11:00:00",
+  "fechaHoraFin": "2026-06-23T13:00:00",
+  "numeroAprendices": 10
+}
+
+### 7. REGLA 2 - Capacidad excedida (espera 400)
+# Sala 101 capacidad=30, intentan 100 aprendices
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 1,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T08:00:00",
+  "fechaHoraFin": "2026-07-10T10:00:00",
+  "numeroAprendices": 100
+}
+
+### 8. REGLA 3 - Fuera de horario institucional (espera 400)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 1,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T05:00:00",
+  "fechaHoraFin": "2026-07-10T07:00:00",
+  "numeroAprendices": 10
+}
+
+### 9. REGLA 3 - Duración mayor a 4 horas (espera 400)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 1,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T08:00:00",
+  "fechaHoraFin": "2026-07-10T13:00:00",
+  "numeroAprendices": 10
+}
+
+### 10. REGLA 3 - Duración menor a 1 hora (espera 400)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 1,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T08:00:00",
+  "fechaHoraFin": "2026-07-10T08:30:00",
+  "numeroAprendices": 10
+}
+
+### 11. REGLA 3 - Fin antes que inicio (espera 400)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 1,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T10:00:00",
+  "fechaHoraFin": "2026-07-10T09:00:00",
+  "numeroAprendices": 10
+}
+
+### 12. REGLA 4 - Ambiente inactivo (espera 400)
+# Laboratorio de IoT tiene activo=false
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 5,
+  "instructorId": 2,
+  "fechaHoraInicio": "2026-07-10T08:00:00",
+  "fechaHoraFin": "2026-07-10T10:00:00",
+  "numeroAprendices": 10
+}
+
+### 13. REGLA 5 - Límite 3 reservas activas por instructor al día (espera 409)
+# Carlos García (ID 1) ya tiene 3 activas el 2026-06-23
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 3,
+  "instructorId": 1,
+  "fechaHoraInicio": "2026-06-23T18:00:00",
+  "fechaHoraFin": "2026-06-23T20:00:00",
+  "numeroAprendices": 10
+}
+
+### 14. REGLA 7 - Reserva en el pasado (espera 400)
+POST http://localhost:8080/api/reservas
+Content-Type: application/json
+
+{
+  "ambienteId": 1,
+  "instructorId": 2,
+  "fechaHoraInicio": "2024-01-01T08:00:00",
+  "fechaHoraFin": "2024-01-01T10:00:00",
+  "numeroAprendices": 10
+}
+
+
+### ─── CANCELACIÓN ───────────────────────────────
+
+### 15. Cancelar reserva (caso exitoso)
+# Cancela la reserva ID 2 (Sala 102, junio 23, 10:00-12:00)
+PATCH http://localhost:8080/api/reservas/2/cancelar
+
+### 16. REGLA 6 - Cancelar reserva ya cancelada (espera 400)
+PATCH http://localhost:8080/api/reservas/2/cancelar
+
+### 17. Cancelar reserva inexistente (espera 404)
+PATCH http://localhost:8080/api/reservas/9999/cancelar
+
+
+### ─── CONSULTAS ──────────────────────────────────
+
+### 18. Reservas activas de un ambiente en una fecha
+GET http://localhost:8080/api/reservas/ambiente/1?fecha=2026-06-23
+
+### 19. Ambientes disponibles en un rango de tiempo
+# Muestra qué ambientes están libres entre 09:00 y 11:00 del 23 de junio
+GET http://localhost:8080/api/ambientes/disponibles?inicio=2026-06-23T09:00:00&fin=2026-06-23T11:00:00
+
+
+### ─── REPORTES ───────────────────────────────────
+
+### 20. Reporte de ocupación de una fecha
+GET http://localhost:8080/api/reportes/ocupacion?fecha=2026-06-23

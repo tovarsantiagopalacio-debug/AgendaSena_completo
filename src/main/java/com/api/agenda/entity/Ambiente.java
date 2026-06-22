@@ -1,4 +1,4 @@
-
+package com.api.agenda.entity;
 
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;

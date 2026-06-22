@@ -9,7 +9,7 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "reservas")
-@Datada
+@Data
 @NoArgsConstructor
 @AllArgsConstructor
 public class Reserva {

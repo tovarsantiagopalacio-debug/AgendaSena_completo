@@ -181,7 +181,7 @@ PATCH http://localhost:8080/api/reservas/9999/cancelar
 ### ─── CONSULTAS ──────────────────────────────────
 
 ### 18. Reservas activas de un ambiente en una fecha
-GET http://localhost:8080/api/reservas/ambiente/1?fecha=2026-06-23
+GET http://localhost:8080/api/ambientes/1/reservas?fecha=2026-06-23
 
 ### 19. Ambientes disponibles en un rango de tiempo
 # Muestra qué ambientes están libres entre 09:00 y 11:00 del 23 de junio

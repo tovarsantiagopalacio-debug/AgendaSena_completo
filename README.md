@@ -42,7 +42,7 @@ Disponible en `http://localhost:8080/h2-console`
 |--------|------|-------------|
 | `POST` | `/api/reservas` | Crear una reserva (aplica las 7 reglas de negocio) |
 | `PATCH` | `/api/reservas/{id}/cancelar` | Cancelar una reserva |
-| `GET` | `/api/reservas/ambiente/{id}?fecha=YYYY-MM-DD` | Reservas activas de un ambiente en una fecha |
+| `GET` | `/api/ambientes/{id}/reservas?fecha=YYYY-MM-DD` | Reservas activas de un ambiente en una fecha |
 
 ### Consultas y reportes
 
